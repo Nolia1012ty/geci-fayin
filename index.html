@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#285341">
 <meta name="referrer" content="no-referrer">
-<title>咬字 · 艺术歌曲歌词发音助手 · 通用版 17</title>
+<title>咬字 · 艺术歌曲歌词发音助手 · 通用版 18</title>
 <style>
 :root{color-scheme:light;--paper:#f7f5f0;--white:#fffefa;--ink:#252722;--sub:#62675c;--line:#dedfd5;--green:#285341;--mist:#e9f1e9;--ochre:#8b5933;--gold:#f8eee0;--serif:"Songti SC","Noto Serif CJK SC","STSong",Georgia,serif;--sans:system-ui,"PingFang SC",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans)}button,input,textarea,select{font:inherit}button,select{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.53}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ad7448;outline-offset:3px}a{color:var(--green)}[hidden]{display:none!important}
@@ -373,11 +373,30 @@ body:has(#audio-bar:not([hidden])){padding-bottom:calc(125px + env(safe-area-ins
 #audio-bar #de-retry{min-height:44px;white-space:nowrap}
 @media(max-width:760px){#audio-bar:has(#de-retry:not([hidden])){flex-wrap:wrap}#audio-bar:has(#de-retry:not([hidden])) .audio-control{width:100%;gap:4px}#audio-bar:has(#de-retry:not([hidden])) button{padding-inline:4px;white-space:nowrap;min-width:0}#audio-bar #de-retry{flex:1.55}}
 </style>
-</head>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./icon180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="咬字">
+<style>
+#mobile{background:#edf4ef;color:#214637;padding:12px 16px;border-radius:16px;margin:0 0 14px;font-size:15px;line-height:1.6}
+#mobile summary{cursor:pointer;font-weight:650}
+#mobile small{font-weight:400;display:inline-block;margin-left:8px}
+#mobile .packs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#mobile p{margin:10px 0}
+#mobile button,#mobile select{font-size:16px;min-height:44px;border-radius:12px;border:1px solid #afcbbb;padding:8px 12px}
+#mobile button{color:white;background:#21513e}
+#mobile progress{width:100%;accent-color:#285341}
+</style></head>
 <body>
 <header><div class="top"><span class="mark" aria-hidden="true">♪</span><span class="wordmark">咬字</span><nav role="tablist" aria-label="主导航"><button class="nav" role="tab" id="tab-desk" aria-controls="desk-view" aria-selected="true">工作台</button><button class="nav" role="tab" id="tab-library" aria-controls="library-view" aria-selected="false" tabindex="-1">曲目库</button></nav></div></header>
 <main>
 <div class="intro"><div><div class="eyebrow">ART SONG DICTION · 通用版</div><h1>艺术歌曲歌词发音助手</h1><p>查词听发音，或导入乐谱，跟着乐句练习。</p></div><span class="local">本地分析 · 歌词不上传</span></div>
+<details id="mobile"><summary>安装与离线练习 <small id="installState" role="status">正在检查离线状态…</small></summary>
+<p id="installGuide">iPhone / iPad 请用 Safari 打开，轻点分享，选择「添加到主屏幕」，如有「作为网页 App 打开」请开启。再从新图标进入，在这里保存常用语言。</p>
+<div class="packs"><select id="saveLang" aria-label="离线语言"><option value="de">德语</option><option value="it">意大利语</option><option value="fr">法语</option><option value="ru">俄语</option><option value="la">教会拉丁语</option></select><button type="button" id="savePack" disabled>保存到本机</button></div>
+<progress id="saveProgress" hidden></progress><p id="packStatus" role="status"></p>
+<p>包含识谱、词典与女声。建议连接 Wi-Fi，保持本页打开。AI 补译另需联网下载。系统可能清理缓存，请定期导出曲目备份。</p></details>
+
 <section id="desk-view" role="tabpanel" aria-labelledby="tab-desk">
 <nav class="diction-nav" aria-label="工作台快捷导航">
 <button id="goto-listen-title" type="button" aria-current="true">听发音</button><button id="goto-input-title" type="button">导入歌词</button><button id="goto-result-title" type="button">练习笔记</button>
@@ -3946,5 +3965,60 @@ $('listen-lang').addEventListener('change',()=>clearTimeout(primeTimer));
 
 
 
-</body>
+<script>
+;(async()=>{
+ const el=id=>document.getElementById(id),state=el('installState'),guide=el('installGuide'),lang=el('saveLang'),btn=el('savePack'),msg=el('packStatus'),bar=el('saveProgress')
+ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)guide.textContent='已从主屏幕打开。请选择常用语言，保存后即可离线练习。'
+ else if(/Android/.test(navigator.userAgent))guide.textContent='在 Chrome 菜单选择「添加到主屏幕」或「安装应用」，再从图标进入保存语言。'
+ else if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.maxTouchPoints<2)guide.textContent='Mac 上可在 Safari 的「文件」菜单选择「添加到程序坞」。iPhone 或 iPad 请在 Safari 分享菜单选择「添加到主屏幕」，再从图标进入保存语言。'
+ if(!isSecureContext||!navigator.serviceWorker||location.protocol==='file:'){state.textContent='请使用 HTTPS 网址开启离线功能';return}
+ try{
+ const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+ await Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(fail,30000))])
+ const ui=await caches.open('geci-ui-18a')
+ const packs=await (await ui.match(new URL('./packs.json',location.href))).json()
+ const media=await caches.open('geci-sounds-v17')
+ state.textContent='首页已保存'
+ const mb=n=>Math.ceil(n/1048576)+' MB'
+ async function check(){
+  btn.disabled=true
+  const code=lang.value,keys=new Set((await media.keys()).map(r=>r.url))
+  if(lang.value!==code)return
+  const size=packs[code].reduce((n,[p,l])=>n+(keys.has(new URL(p,location.href).href)?0:l),0)
+  msg.textContent=size?'还需下载约 '+mb(size):'已保存此语言，可离线练习。'
+  btn.textContent=size?'保存到本机':'检查完整性'
+  btn.disabled=false
+ }
+ lang.onchange=check
+ btn.onclick=async()=>{
+  lang.disabled=btn.disabled=true
+  const list=packs[lang.value]
+  bar.max=list.reduce((n,x)=>n+x[1],0);bar.value=0;bar.hidden=false
+  let i=0,failed=false
+  async function worker(){
+   while(!failed&&i<list.length){
+    const [p,n,hash]=list[i++]
+    for(let j=0;j<3;j++){
+     try{
+      let res=await media.match(p)
+      if(!res)res=await fetch(p,{cache:'reload',signal:AbortSignal.timeout(90000)})
+      if(res.status!==200||!await verifiedPack(await res.clone().arrayBuffer(),hash)){await media.delete(p);throw Error()}
+      if(!await media.match(p))await media.put(p,res)
+      bar.value+=n;msg.textContent='校验并保存中 · '+Math.floor(100*bar.value/bar.max)+'%'
+      break
+     }catch(e){if(j===2){failed=true;return}}
+    }
+   }
+  }
+  async function verifiedPack(buf,h){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('')===h}
+  await Promise.all([worker(),worker(),worker()])
+  lang.disabled=btn.disabled=false;bar.hidden=true
+  if(failed){msg.textContent='保存中断，请检查网络和可用空间后继续。';btn.textContent='继续保存'}
+  else await check()
+ }
+ await check()
+ }catch{state.textContent='离线未就绪，请联网刷新重试'}
+})()
+
+</script></body>
 </html>
